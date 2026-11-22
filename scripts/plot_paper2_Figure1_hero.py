@@ -655,32 +655,21 @@ def build_figure() -> plt.Figure:
     time series and the map are mutually consistent.  Decomposition scatter
     and HadISST trend map have been moved to Supplementary Figures.
     """
-    # subplot_mosaic: each named cell is independent of its row neighbours,
-    # so the empty '.' on the bottom-right does not compress middle-row
-    # panels.  Layout is specified visually as a 2-D list.
-    # Panel a and Panel e take ~70% of the figure width (left two columns);
-    # the third column is left empty so they do not look over-stretched.
+    # One subfigure per row, each spanning the full figure width: row 1 panels
+    # a and b side by side (widths 6:4, close to the aspect ratios of the
+    # earlier layout), row 2 panels c and d (1:1), row 3 panel e.
     # Panel e uses a Robinson elliptical projection (Nature-style global map).
-    layout = [["a", "a", "."],
-              ["b", "c", "d"],
-              ["e", "e", "."]]
-    fig, axd = plt.subplot_mosaic(
-        layout, figsize=(7.09, 5.8), layout="constrained",
-        height_ratios=[1.5, 0.95, 1.25],
-        width_ratios=[1.0, 1.0, 1.0],
-        empty_sentinel=".",
-        per_subplot_kw={
-            "e": {"projection": ccrs.Robinson(central_longitude=-30)},
-        },
-    )
-    ax_a = axd["a"]
-    ax_b = axd["b"]
-    ax_c = axd["c"]
-    ax_d = axd["d"]
-    ax_e = axd["e"]
+    fig = plt.figure(figsize=(7.09, 7.25), layout="constrained")
+    row1, row2, row3 = fig.subfigures(3, 1, height_ratios=[2.4, 1.9, 3.4])
+    ax_a, ax_b = row1.subplots(1, 2, width_ratios=[6, 4])
+    ax_c, ax_d = row2.subplots(1, 2, width_ratios=[1, 1])
+    ax_e = row3.add_subplot(1, 1, 1, projection=ccrs.Robinson(central_longitude=-30))
+    ax_a.set_box_aspect(1 / 2.33)  # aspect ratios of panels a and b in the earlier layout
+    ax_b.set_box_aspect(1 / 1.55)
 
     _panel_c(ax_a)             # AMOC trajectory
     _panel_salt_ts(ax_b)       # NEW salt time series at 34.5S
+    ax_b.set_xticks([2005, 2010, 2015, 2020])
     _panel_a(ax_c)             # F_ovS time series (function still _panel_a)
     _panel_coldblob_ts(ax_d)   # Cold Blob time series, ORAS5
     _panel_coldblob_map(ax_e, fig)  # NEW: high-res ORAS5 trend map
